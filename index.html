@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structures Algébriques — CPGE</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:    #080a0f;
+  --bg2:   #0d1018;
+  --bg3:   #131720;
+  --bg4:   #1a2030;
+  --bg5:   #222a3e;
+  --cyan:  #00d4ff;
+  --c2:    #00a8cc;
+  --c3:    #007a99;
+  --c4:    #003d4d;
+  --c5:    #001f26;
+  --magenta:#e040fb;
+  --m2:    #c020e0;
+  --gold:  #ffd700;
+  --g2:    #cc9900;
+  --lime:  #39ff14;
+  --l2:    #28cc0f;
+  --red:   #ff3366;
+  --text:  #d0e8f0;
+  --mut:   #4a6070;
+  --mut2:  #2a3540;
+  --bord:  rgba(0,212,255,0.12);
+  --bord2: rgba(0,212,255,0.28);
+  --r:     4px;
+  --fd:'Rajdhani',sans-serif;
+  --fb:'Lora',Georgia,serif;
+  --fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fd);background:var(--bg);color:var(--text);font-size:15px;line-height:1.7;overflow-x:hidden}
+
+/* ── CIRCUIT BOARD BG ─────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(var(--bord) 1px,transparent 1px),
+    linear-gradient(90deg,var(--bord) 1px,transparent 1px),
+    radial-gradient(ellipse 80% 60% at 90% 10%,rgba(0,212,255,0.04) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 90%,rgba(224,64,251,0.04) 0%,transparent 50%);
+  background-size:60px 60px,60px 60px,100% 100%,100% 100%;
+}
+/* glowing corner nodes */
+body::after{
+  content:'';position:fixed;top:30px;left:30px;width:6px;height:6px;
+  background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ─────────────────────────────── */
+header{position:relative;z-index:1;background:linear-gradient(180deg,var(--bg2) 0%,transparent 100%);
+  border-bottom:1px solid var(--bord2);padding:3.5rem 0 0;overflow:hidden}
+header::before{
+  content:'(G,·) (A,+,·) (K,+,·)';position:absolute;top:1rem;right:2rem;
+  font-family:var(--fm);font-size:11px;color:rgba(0,212,255,0.06);letter-spacing:.3em;
+  pointer-events:none;white-space:nowrap
+}
+.hi{max-width:1000px;margin:0 auto;padding:0 2.5rem}
+.badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--bord2);
+  border-radius:2px;padding:.22rem .85rem;font-family:var(--fm);font-size:9px;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);background:rgba(0,212,255,.06);margin-bottom:1.1rem}
+.badge::before{content:'⬡';font-size:13px;color:var(--cyan)}
+header h1{font-family:var(--fd);font-size:clamp(2rem,5vw,3.8rem);font-weight:700;
+  line-height:1.0;letter-spacing:.02em;text-transform:uppercase;margin-bottom:.5rem}
+header h1 .acc{color:var(--cyan);text-shadow:0 0 20px rgba(0,212,255,.4)}
+header h1 .acc2{color:var(--magenta)}
+.sub{font-size:12px;color:var(--mut);margin-bottom:2rem;font-family:var(--fm);letter-spacing:.06em}
+nav{display:flex;flex-wrap:wrap;border-top:1px solid var(--bord)}
+nav button{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);
+  font-family:var(--fd);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:.85rem 1.1rem;cursor:pointer;transition:all .2s}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--cyan);border-bottom-color:var(--cyan);text-shadow:0 0 8px rgba(0,212,255,.3)}
+.tn{font-family:var(--fm);font-size:9px;color:var(--magenta);margin-right:5px}
+
+/* ── MAIN ────────────────────────────────── */
+main{max-width:1000px;margin:0 auto;padding:3rem 2.5rem 8rem;position:relative;z-index:1}
+.sec{display:none}.sec.on{display:block}
+
+/* ── SEC HEAD ────────────────────────────── */
+.sh{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--bord)}
+.sn{font-family:var(--fd);font-size:6rem;line-height:1;color:rgba(0,212,255,0.05);flex-shrink:0;font-weight:700}
+.sh h2{font-family:var(--fd);font-size:2rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text);margin-bottom:.3rem}
+.sh p{font-size:13px;color:var(--mut);max-width:560px;font-family:var(--fm)}
+
+/* ── BLOCS ───────────────────────────────── */
+.bloc{margin-bottom:3rem;animation:fu .38s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.bt{font-family:var(--fm);font-size:8.5px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.bt::after{content:'';flex:1;height:1px;background:var(--bord)}
+
+/* ── CARDS ───────────────────────────────── */
+.card{border:1px solid var(--bord);border-radius:var(--r);padding:1.2rem 1.4rem;background:var(--bg2);margin-bottom:1rem}
+.card.cc{border-left:2px solid var(--cyan)}
+.card.cm{border-left:2px solid var(--magenta)}
+.card.cg{border-left:2px solid var(--gold)}
+.card.cl{border-left:2px solid var(--lime)}
+.lbl{font-family:var(--fm);font-size:8.5px;text-transform:uppercase;letter-spacing:.22em;margin-bottom:.4rem}
+.lc{color:var(--cyan)}.lm{color:var(--magenta)}.lg{color:var(--gold)}.ll{color:var(--lime)}
+.warn{border:1px solid rgba(255,215,0,.18);border-left:2px solid var(--gold);border-radius:var(--r);
+  padding:1rem 1.4rem;background:rgba(255,215,0,.03);margin-bottom:1rem}
+.warn .lbl{color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+@media(max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ── THEOREM ─────────────────────────────── */
+.thm{background:rgba(0,212,255,.04);border:1px solid var(--bord2);border-left:3px solid var(--cyan);
+  border-radius:var(--r);padding:1.3rem 1.5rem;margin-bottom:1rem}
+.thm-title{font-family:var(--fd);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.thm-title::before{content:'';width:16px;height:2px;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.thm.thm-m{background:rgba(224,64,251,.04);border-color:rgba(224,64,251,.28);border-left-color:var(--magenta)}
+.thm.thm-m .thm-title{color:var(--magenta)}
+.thm.thm-m .thm-title::before{background:var(--magenta);box-shadow:0 0 6px var(--magenta)}
+.thm.thm-g{background:rgba(255,215,0,.04);border-color:rgba(255,215,0,.2);border-left-color:var(--gold)}
+.thm.thm-g .thm-title{color:var(--gold)}
+.thm.thm-g .thm-title::before{background:var(--gold);box-shadow:none}
+
+/* ── FORMULA BOX ─────────────────────────── */
+.fbox{background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);
+  padding:1.2rem 1.5rem;margin-bottom:1rem;position:relative}
+.fbox .fl{position:absolute;top:-.55rem;left:1rem;font-family:var(--fm);font-size:8px;
+  letter-spacing:.2em;text-transform:uppercase;background:var(--bg3);padding:0 .5rem;color:var(--mut)}
+.fr{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;
+  border-bottom:1px solid rgba(0,212,255,.07);gap:1rem;flex-wrap:wrap}
+.fr:last-child{border-bottom:none}
+.fn{font-family:var(--fm);font-size:11.5px;color:var(--mut);flex-shrink:0}
+.fv{font-family:var(--fm);font-size:12.5px;color:var(--cyan)}
+
+/* ── HIERARCHY DIAGRAM ───────────────────── */
+.hier-wrap{position:relative;overflow-x:auto;margin-bottom:1.5rem}
+#hier-canvas{display:block;margin:0 auto;border-radius:var(--r);background:var(--bg3);cursor:pointer}
+
+/* ── INTERACTIVE ─────────────────────────── */
+.ibox{border:1px solid var(--bord2);border-radius:var(--r);overflow:hidden;margin-bottom:2rem}
+.ih{background:var(--bg3);padding:.7rem 1.3rem;display:flex;align-items:center;gap:.5rem;
+  border-bottom:1px solid var(--bord);font-family:var(--fm);font-size:8.5px;
+  text-transform:uppercase;letter-spacing:.18em;color:var(--mut)}
+.d1{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}.d2{background:var(--magenta)}.d3{background:var(--lime)}
+.dot7{width:7px;height:7px;border-radius:50%}
+.ib{padding:1.5rem;background:var(--bg2)}
+
+/* ── PILLS ───────────────────────────────── */
+.pr{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.pp{font-family:var(--fm);font-size:10.5px;padding:.3rem .8rem;border:1px solid var(--bord2);
+  border-radius:2px;cursor:pointer;background:var(--bg3);color:var(--mut);transition:all .15s}
+.pp:hover{color:var(--text);border-color:var(--cyan)}
+.pp.on{background:var(--c3);color:var(--text);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,212,255,.2)}
+
+/* ── CAYLEY TABLE ─────────────────────────── */
+.cayley-wrap{overflow-x:auto;margin-top:.8rem}
+.cayley{border-collapse:collapse;font-family:var(--fm);font-size:12px;margin:0 auto}
+.cayley th,.cayley td{border:1px solid var(--bord);padding:.45rem .7rem;text-align:center;min-width:36px}
+.cayley thead th{background:var(--bg4);color:var(--cyan);font-weight:700}
+.cayley tbody td:first-child{background:var(--bg4);color:var(--cyan);font-weight:700}
+.cayley .diag{background:rgba(0,212,255,.08);color:var(--cyan)}
+.cayley .eye{background:rgba(57,255,20,.1);color:var(--lime)}
+.cayley .inv-pair{background:rgba(224,64,251,.08)}
+
+/* ── INPUT / SLIDERS ─────────────────────── */
+.sr{display:flex;align-items:center;gap:.9rem;margin-bottom:.8rem}
+.sr label{font-family:var(--fm);font-size:10.5px;color:var(--mut);min-width:40px;text-align:right}
+.sr input[type=number]{width:80px;border:1px solid var(--bord2);border-radius:2px;
+  padding:.3rem .5rem;font-family:var(--fm);font-size:12px;background:var(--bg3);color:var(--cyan);text-align:center}
+.sr input[type=range]{flex:1;accent-color:var(--cyan);height:2px}
+.sv{font-family:var(--fm);font-size:11px;color:var(--cyan);min-width:50px;text-align:right;font-weight:700}
+
+/* ── OUTPUT BOX ──────────────────────────── */
+.out{background:var(--bg3);border:1px solid var(--bord);border-radius:var(--r);
+  padding:1rem 1.2rem;font-family:var(--fm);font-size:12.5px;color:var(--text);
+  line-height:2;min-height:60px;margin-top:.8rem}
+.ok{color:var(--lime);font-weight:700}.no{color:var(--red);font-weight:700}
+.hi-c{color:var(--cyan);font-weight:700}.hi-m{color:var(--magenta)}.hi-g{color:var(--gold)}
+
+/* ── STEP BLOCK ──────────────────────────── */
+.sb{background:var(--bg3);border-left:2px solid var(--cyan);border-radius:var(--r);padding:1.1rem 1.3rem;margin-top:.9rem}
+.st{font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.22em;color:var(--mut);margin-bottom:.7rem}
+.ss{display:flex;gap:.7rem;margin-bottom:.55rem;align-items:flex-start;font-size:13px;line-height:1.6;font-family:var(--fd)}
+.sn2{font-family:var(--fm);font-size:8.5px;color:var(--cyan);background:var(--c5);
+  border:1px solid var(--c4);border-radius:2px;padding:2px 6px;flex-shrink:0;margin-top:3px;white-space:nowrap}
+.sc2{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--bord);
+  font-family:var(--fm);font-size:13px;color:var(--lime);font-weight:700}
+
+/* ── ZMOD GRID ───────────────────────────── */
+.zmod-grid{display:flex;flex-wrap:wrap;gap:3px;margin-top:.8rem;justify-content:center}
+.zmod-el{width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--fm);font-size:11px;font-weight:700;border-radius:2px;
+  border:1px solid var(--bord);transition:all .2s;cursor:pointer;background:var(--bg3)}
+.zmod-el.is-unit{background:rgba(0,212,255,.12);border-color:var(--c3);color:var(--cyan)}
+.zmod-el.is-zero{background:rgba(255,51,102,.1);border-color:rgba(255,51,102,.3);color:var(--red)}
+.zmod-el.is-one{background:rgba(57,255,20,.1);border-color:rgba(57,255,20,.3);color:var(--lime)}
+.zmod-el:hover{transform:scale(1.1);z-index:2}
+
+/* ── QCM ─────────────────────────────────── */
+.qtb{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bord);flex-wrap:wrap}
+.ch{font-family:var(--fm);font-size:1.1rem;color:var(--cyan);padding:.28rem .7rem;border:1px solid var(--bord);
+  border-radius:var(--r);background:var(--bg3);display:none;min-width:64px;text-align:center}
+.ch.show{display:block;box-shadow:0 0 8px rgba(0,212,255,.2)}
+.ch.ww{color:var(--red);border-color:rgba(255,51,102,.35)}
+.qpb{height:2px;background:var(--bord);margin-bottom:1.5rem}
+.qpf{height:100%;background:var(--cyan);transition:width .3s;box-shadow:0 0 6px var(--cyan)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4rem;font-family:var(--fm);font-size:10.5px;color:var(--mut)}
+.sc{font-size:1.2rem;color:var(--cyan);font-weight:700}
+.qq{font-family:var(--fb);font-size:1.2rem;font-weight:400;font-style:italic;margin-bottom:1.4rem;line-height:1.45;color:var(--text)}
+.qopts{display:grid;gap:.6rem}
+.qo{border:1px solid var(--bord);border-radius:var(--r);padding:.85rem 1.1rem;cursor:pointer;background:var(--bg2);
+  font-family:var(--fm);font-size:12.5px;color:var(--text);text-align:left;transition:all .15s;display:flex;align-items:center;gap:.75rem}
+.qo:hover:not(:disabled){border-color:var(--cyan);background:var(--bg3);box-shadow:0 0 8px rgba(0,212,255,.1)}
+.ol{font-family:var(--fm);font-size:9px;width:22px;height:22px;border-radius:50%;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--bord);color:var(--mut)}
+.qo.ok{border-color:var(--lime);background:rgba(57,255,20,.05);color:var(--lime)}
+.qo.ok .ol{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+.qo.ko{border-color:var(--red);background:rgba(255,51,102,.05);color:var(--red)}
+.qo.ko .ol{background:var(--red);color:var(--bg);border-color:var(--red)}
+.qfb{margin-top:1rem;padding:.85rem 1.1rem;border-radius:var(--r);font-family:var(--fm);font-size:12.5px;display:none}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(57,255,20,.06);border:1px solid rgba(57,255,20,.22);color:var(--lime)}
+.qfb.ko{background:rgba(255,51,102,.06);border:1px solid rgba(255,51,102,.2);color:var(--red)}
+.qnav{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.3rem;flex-wrap:wrap}
+.qfin{text-align:center;padding:2.5rem 1rem}
+.qfin .big{font-family:var(--fd);font-size:4rem;font-weight:700;color:var(--cyan);text-shadow:0 0 20px rgba(0,212,255,.4)}
+
+.bp{background:var(--c3);color:var(--bg);border:none;border-radius:var(--r);padding:.52rem 1.3rem;
+  font-family:var(--fd);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;box-shadow:0 0 10px rgba(0,168,204,.3)}
+.bp:hover{background:var(--cyan);box-shadow:0 0 16px rgba(0,212,255,.5)}
+.bs{background:var(--bg3);color:var(--text);border:1px solid var(--bord2);border-radius:var(--r);
+  padding:.52rem 1.3rem;font-family:var(--fd);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;transition:background .15s}
+.bs:hover{background:var(--bg4)}
+.bt2{background:var(--bg3);color:var(--text);border:1px solid var(--bord);border-radius:var(--r);
+  padding:.38rem .85rem;font-family:var(--fd);font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.bt2:hover{border-color:var(--cyan)}
+.bt2.on{background:var(--c4);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 6px rgba(0,212,255,.2)}
+
+/* ── CONTACT ─────────────────────────────── */
+.ccg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:1.5rem}
+.cc{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.5rem;
+  border:1px solid var(--bord);border-radius:var(--r);background:var(--bg2);text-decoration:none;
+  color:var(--text);transition:all .2s}
+.cc:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,.1)}
+.qrb{border:2px solid var(--bg4);border-radius:3px;overflow:hidden}
+.qrb img{display:block;width:110px;height:110px}
+.ccl{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:var(--mut)}
+.cct{font-family:var(--fd);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+/* KaTeX */
+.katex{font-size:1em}
+.katex-display{overflow-x:auto;padding:.3rem 0}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--c4);border-radius:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hi">
+    <div class="badge">MPSI · MP2I — Premier semestre · Section 8</div>
+    <h1>Structures<br><span class="acc">Algébriques</span> <span class="acc2">Usuelles</span></h1>
+    <p class="sub">Programme officiel CPGE · Page 18 — Groupes, Anneaux, Corps</p>
+    <nav>
+      <button class="on" onclick="go('lci',this)"><span class="tn">01</span>Lois de composition</button>
+      <button onclick="go('groupes',this)"><span class="tn">02</span>Groupes</button>
+      <button onclick="go('anneaux',this)"><span class="tn">03</span>Anneaux &amp; Corps</button>
+      <button onclick="go('morphismes',this)"><span class="tn">04</span>Morphismes</button>
+      <button onclick="go('hierarchie',this)"><span class="tn">05</span>Hiérarchie</button>
+      <button onclick="go('qcm',this)"><span class="tn">06</span>S'entraîner</button>
+      <button onclick="go('contact',this)"><span class="tn">07</span>Contact</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════════════════════════════ 01 LCI -->
+<div id="lci" class="sec on">
+  <div class="sh"><div class="sn">01</div><div>
+    <h2>Lois de composition interne</h2>
+    <p>Définition, propriétés fondamentales : associativité, commutativité, élément neutre, inversibilité, distributivité.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Définition</div>
+    <div class="thm">
+      <div class="thm-title">Loi de composition interne (LCI)</div>
+      <p style="font-size:14px">Une <strong>loi de composition interne</strong> sur un ensemble \(E\) est une application \(\star : E \times E \to E\). On évite les lois artificielles : on travaille avec des lois naturelles (\(+\), \(\times\), \(\circ\), etc.).</p>
+    </div>
+    <div class="warn"><div class="lbl">⚠ Programme officiel</div>
+      <p style="font-size:13px">Le programme précise explicitement : <em>« On évite l'étude de lois artificielles. »</em> Les lois considérées sont celles qui apparaissent naturellement en mathématiques.</p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Propriétés fondamentales</div>
+    <div class="fbox"><span class="fl">Propriétés d'une LCI ★ sur E</span>
+      <div class="fr"><span class="fn">Associativité</span><span class="fv">\(\forall a,b,c \in E,\;(a \star b) \star c = a \star (b \star c)\)</span></div>
+      <div class="fr"><span class="fn">Commutativité</span><span class="fv">\(\forall a,b \in E,\;a \star b = b \star a\)</span></div>
+      <div class="fr"><span class="fn">Élément neutre</span><span class="fv">\(\exists e \in E,\;\forall a \in E,\;e \star a = a \star e = a\) (unique)</span></div>
+      <div class="fr"><span class="fn">Inversibilité de \(a\)</span><span class="fv">\(\exists a' \in E,\;a \star a' = a' \star a = e\) (unique si assoc.)</span></div>
+      <div class="fr"><span class="fn">Distributivité de ★ sur ✦</span><span class="fv">\(a \star (b \mathbin{\diamond} c) = (a \star b) \mathbin{\diamond} (a \star c)\)</span></div>
+      <div class="fr"><span class="fn">Partie stable</span><span class="fv">\(F \subseteq E\) stable par ★ si \(\forall a,b \in F,\;a \star b \in F\)</span></div>
+    </div>
+    <div class="g2">
+      <div class="card cc"><div class="lbl lc">Unicité de l'élément neutre</div>
+        <p style="font-size:13px">S'il existe, l'élément neutre est <strong>unique</strong>. Preuve : si \(e\) et \(e'\) sont neutres, alors \(e = e \star e' = e'\).</p></div>
+      <div class="card cc"><div class="lbl lc">Unicité de l'inverse</div>
+        <p style="font-size:13px">Dans un monoïde (assoc. + neutre), l'inverse d'un élément inversible est unique. Preuve : \(a' = a' \star e = a' \star (a \star a'') = (a' \star a) \star a'' = a''\).</p></div>
+    </div>
+    <div class="fbox"><span class="fl">Inverse du produit</span>
+      <div class="fr"><span class="fn">Produit inversibles</span><span class="fv">Si \(a\) et \(b\) sont inversibles, \(a \star b\) est inversible et \((a \star b)^{-1} = b^{-1} \star a^{-1}\)</span></div>
+      <div class="fr"><span class="fn">Notation additive</span><span class="fv">Neutre = \(0\), inverse de \(a\) = \(-a\), \(na = a + \cdots + a\) (\(n\) fois)</span></div>
+      <div class="fr"><span class="fn">Notation multiplicative</span><span class="fv">Neutre = \(1\) (ou \(e\)), inverse de \(a\) = \(a^{-1}\), \(a^n = a \cdots a\) (\(n\) fois)</span></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — vérificateur de propriétés sur \(\mathbb{Z}/n\mathbb{Z}\)</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot7 d1"></div><div class="dot7 d2"></div><div class="dot7 d3"></div>Vérifier les propriétés d'une LCI sur \(\mathbb{Z}/n\mathbb{Z}\)</div>
+      <div class="ib">
+        <div class="g2">
+          <div>
+            <div class="sr"><label>\(n =\)</label><input type="number" id="lci-n" value="6" min="2" max="12" oninput="updLCI()"></div>
+            <div class="pr" id="lci-op">
+              <button class="pp on" onclick="selLCIOp(this,'+')">Addition \(+\)</button>
+              <button class="pp" onclick="selLCIOp(this,'×')">Multiplication \(\times\)</button>
+            </div>
+            <div class="out" id="lci-out"></div>
+          </div>
+          <div class="cayley-wrap"><table class="cayley" id="lci-table"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ 02 GROUPES -->
+<div id="groupes" class="sec">
+  <div class="sh"><div class="sn">02</div><div>
+    <h2>Groupes</h2>
+    <p>Définition, exemples usuels, sous-groupes, groupe des permutations, groupe produit, morphismes de groupes.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Définition</div>
+    <div class="thm">
+      <div class="thm-title">Groupe</div>
+      <p style="font-size:14px">\((G, \star)\) est un <strong>groupe</strong> si :</p>
+      <ul style="margin:.6rem 0 0 1.5rem;font-size:13.5px;line-height:2.2">
+        <li>\(\star\) est <em>associative</em> sur \(G\)</li>
+        <li>\(\star\) admet un <em>élément neutre</em> \(e \in G\)</li>
+        <li>Tout élément de \(G\) est <em>inversible</em> pour \(\star\)</li>
+      </ul>
+      <p style="margin-top:.6rem;font-size:13px">Le groupe est dit <strong>commutatif</strong> (ou abélien) si de plus \(\star\) est commutative.</p>
+    </div>
+    <div class="fbox"><span class="fl">Exemples fondamentaux</span>
+      <div class="fr"><span class="fn">Groupes additifs</span><span class="fv">\((\mathbb{Z},+),\;(\mathbb{Q},+),\;(\mathbb{R},+),\;(\mathbb{C},+)\)</span></div>
+      <div class="fr"><span class="fn">Groupes multiplicatifs</span><span class="fv">\((\mathbb{Q}^*,\times),\;(\mathbb{R}^*,\times),\;(\mathbb{R}_+^*,\times),\;(\mathbb{C}^*,\times)\)</span></div>
+      <div class="fr"><span class="fn">Cercle unité</span><span class="fv">\((\mathbb{U},\times)\) et \((\mathbb{U}_n,\times)\) — racines \(n\)-ièmes de l'unité</span></div>
+      <div class="fr"><span class="fn">Permutations</span><span class="fv">\((S_X, \circ)\) groupe des bijections de \(X\) dans \(X\) (non commutatif si \(|X| \geq 3\))</span></div>
+      <div class="fr"><span class="fn">Groupe produit</span><span class="fv">\(G \times H\) avec \((g_1,h_1) \cdot (g_2,h_2) = (g_1 g_2, h_1 h_2)\)</span></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Sous-groupes</div>
+    <div class="thm thm-m">
+      <div class="thm-title">Caractérisation des sous-groupes</div>
+      <p style="font-size:14px">\(H \subseteq G\) est un <strong>sous-groupe</strong> de \((G, \star)\) si et seulement si :</p>
+      <ul style="margin:.5rem 0 0 1.5rem;font-size:13.5px;line-height:2.1">
+        <li>\(H \neq \emptyset\) (ou \(e \in H\))</li>
+        <li>\(\forall a, b \in H,\;a \star b \in H\) (stabilité)</li>
+        <li>\(\forall a \in H,\;a^{-1} \in H\) (stable par inverse)</li>
+      </ul>
+      <p style="margin-top:.5rem;font-size:12.5px;color:var(--mut)">Critère compact : \(H \neq \emptyset\) et \(\forall a,b \in H,\;a \star b^{-1} \in H\).</p>
+    </div>
+    <div class="g2">
+      <div class="card cm"><div class="lbl lm">Image et noyau</div>
+        <p style="font-size:13px">Si \(f : G \to H\) est un morphisme de groupes, \(\operatorname{Im} f\) est un sous-groupe de \(H\) et \(\operatorname{Ker} f\) est un sous-groupe de \(G\).</p></div>
+      <div class="card cm"><div class="lbl lm">Condition d'injectivité</div>
+        <p style="font-size:13px">Un morphisme \(f : G \to H\) est injectif \(\iff \operatorname{Ker} f = \{e_G\}\).</p></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — Table de Cayley et propriétés de groupe</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot7 d1"></div><div class="dot7 d2"></div><div class="dot7 d3"></div>Explorer les groupes \((\mathbb{Z}/n\mathbb{Z},+)\) et \((\mathbb{Z}/p\mathbb{Z})^*\)</div>
+      <div class="ib">
+        <div class="pr" id="gp-pills">
+          <button class="pp on" onclick="selGroup(this,'Zadd',6)">\((\mathbb{Z}/6\mathbb{Z},+)\)</button>
+          <button class="pp" onclick="selGroup(this,'Zadd',8)">\((\mathbb{Z}/8\mathbb{Z},+)\)</button>
+          <button class="pp" onclick="selGroup(this,'Zmul',7)">\((\mathbb{Z}/7\mathbb{Z})^*\)</button>
+          <button class="pp" onclick="selGroup(this,'Zmul',5)">\((\mathbb{Z}/5\mathbb{Z})^*\)</button>
+          <button class="pp" onclick="selGroup(this,'Sn',3)">\(S_3\)</button>
+        </div>
+        <div class="g2" style="align-items:start">
+          <div>
+            <div class="out" id="gp-out"></div>
+            <div style="margin-top:.8rem" id="gp-sg"></div>
+          </div>
+          <div class="cayley-wrap"><table class="cayley" id="gp-table"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ 03 ANNEAUX & CORPS -->
+<div id="anneaux" class="sec">
+  <div class="sh"><div class="sn">03</div><div>
+    <h2>Anneaux &amp; Corps</h2>
+    <p>Définition des anneaux (unitaires), intégrité, corps (commutatifs), exemples canoniques.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Anneaux</div>
+    <div class="thm">
+      <div class="thm-title">Anneau (unitaire)</div>
+      <p style="font-size:14px">\((A, +, \times)\) est un <strong>anneau</strong> (tout anneau est unitaire dans ce programme) si :</p>
+      <ul style="margin:.5rem 0 0 1.5rem;font-size:13.5px;line-height:2">
+        <li>\((A, +)\) est un groupe abélien (neutre \(0\))</li>
+        <li>\(\times\) est associative et admet un neutre \(1_A\)</li>
+        <li>\(\times\) est distributive par rapport à \(+\)</li>
+      </ul>
+    </div>
+    <div class="fbox"><span class="fl">Calcul dans un anneau</span>
+      <div class="fr"><span class="fn">Règles habituelles</span><span class="fv">\(a(b+c) = ab+ac,\;(a+b)c = ac+bc\)</span></div>
+      <div class="fr"><span class="fn">\(a^n - b^n\)</span><span class="fv">\(a^n - b^n = (a-b)(a^{n-1}+\cdots+b^{n-1})\) si \(ab=ba\)</span></div>
+      <div class="fr"><span class="fn">Binôme de Newton</span><span class="fv">\((a+b)^n = \sum_{k=0}^n \binom{n}{k} a^k b^{n-k}\) si \(ab=ba\)</span></div>
+      <div class="fr"><span class="fn">\(0 \cdot a\)</span><span class="fv">\(0_A \cdot a = a \cdot 0_A = 0_A\) pour tout \(a\)</span></div>
+      <div class="fr"><span class="fn">Groupe des inversibles</span><span class="fv">\(A^\times = \{a \in A \mid \exists a^{-1} \in A,\;aa^{-1}=1\}\) est un groupe</span></div>
+    </div>
+    <div class="g2">
+      <div class="card cg"><div class="lbl lg">Anneau intègre</div>
+        <p style="font-size:13px">Un anneau \(A\) est <strong>intègre</strong> s'il est commutatif, \(1_A \neq 0_A\), et sans diviseurs de zéro :<br>\(ab = 0 \implies a = 0\) ou \(b = 0\).</p></div>
+      <div class="card cg"><div class="lbl lg">Diviseurs de zéro</div>
+        <p style="font-size:13px">Un diviseur de zéro est un \(a \neq 0\) tel que \(\exists b \neq 0, ab = 0\) ou \(ba = 0\). Exemple : dans \(\mathbb{Z}/6\mathbb{Z}\), \(2 \times 3 = 0\).</p></div>
+    </div>
+    <div class="fbox"><span class="fl">Exemples d'anneaux</span>
+      <div class="fr"><span class="fn">Commutatifs</span><span class="fv">\(\mathbb{Z},\;\mathbb{Q},\;\mathbb{R},\;\mathbb{C}\) — tous intègres</span></div>
+      <div class="fr"><span class="fn">Non commutatif</span><span class="fv">\(\mathcal{M}_n(\mathbb{R})\) si \(n \geq 2\), avec diviseurs de zéro</span></div>
+      <div class="fr"><span class="fn">\(\mathbb{Z}/n\mathbb{Z}\)</span><span class="fv">Intègre \(\iff n\) premier</span></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Corps</div>
+    <div class="thm thm-g">
+      <div class="thm-title">Corps (commutatif)</div>
+      <p style="font-size:14px">\((K, +, \times)\) est un <strong>corps</strong> si c'est un anneau commutatif avec \(1_K \neq 0_K\) et tout élément non nul est inversible :</p>
+      <p style="font-size:15px;text-align:center;margin:.7rem 0">\(K^* = K \setminus \{0\}\) est un groupe abélien pour \(\times\)</p>
+      <p style="font-size:13px;color:var(--mut)">Dans ce programme, les corps sont commutatifs.</p>
+    </div>
+    <div class="g2">
+      <div class="card cg"><div class="lbl lg">Corps = anneau intègre + inversibilité totale</div>
+        <p style="font-size:13px">Tout corps est intègre. Exemples : \(\mathbb{Q}\), \(\mathbb{R}\), \(\mathbb{C}\), \(\mathbb{Z}/p\mathbb{Z}\) pour \(p\) premier.</p></div>
+      <div class="card cl"><div class="lbl ll">Sous-anneau et morphisme</div>
+        <p style="font-size:13px">Un <strong>sous-anneau</strong> de \(A\) est une partie stable pour \(+\), \(\times\) contenant \(1_A\). Un morphisme d'anneaux préserve \(+\), \(\times\) et envoie \(1\) sur \(1\).</p></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — Structure de \(\mathbb{Z}/n\mathbb{Z}\) : inversibles et diviseurs de zéro</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot7 d1"></div><div class="dot7 d2"></div><div class="dot7 d3"></div>Explorer \(\mathbb{Z}/n\mathbb{Z}\) — éléments inversibles, nilpotents, diviseurs de zéro</div>
+      <div class="ib">
+        <div class="sr"><label>\(n =\)</label>
+          <input type="range" id="zn-n" min="2" max="20" value="12" oninput="updZn()">
+          <span class="sv" id="zn-nv">12</span></div>
+        <div class="out" id="zn-out"></div>
+        <div class="zmod-grid" id="zn-grid"></div>
+        <div style="display:flex;gap:1.2rem;margin-top:.8rem;font-family:var(--fm);font-size:11px;flex-wrap:wrap">
+          <span style="color:var(--lime)">■ inversible (pgcd=1)</span>
+          <span style="color:var(--red)">■ diviseur de zéro</span>
+          <span style="color:var(--cyan)">■ neutre (0)</span>
+          <span style="color:var(--gold)">■ unité (1)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ 04 MORPHISMES -->
+<div id="morphismes" class="sec">
+  <div class="sh"><div class="sn">04</div><div>
+    <h2>Morphismes</h2>
+    <p>Morphismes de groupes, d'anneaux, image, noyau, injectivité, isomorphisme.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Morphismes de groupes</div>
+    <div class="thm">
+      <div class="thm-title">Morphisme de groupes</div>
+      <p style="font-size:14px">\(f : (G, \star) \to (H, \cdot)\) est un morphisme de groupes si :</p>
+      <p style="font-size:16px;text-align:center;margin:.7rem 0">\[\forall a, b \in G,\quad f(a \star b) = f(a) \cdot f(b)\]</p>
+    </div>
+    <div class="fbox"><span class="fl">Conséquences immédiates</span>
+      <div class="fr"><span class="fn">\(f(e_G)\)</span><span class="fv">\(f(e_G) = e_H\) (l'image du neutre est le neutre)</span></div>
+      <div class="fr"><span class="fn">\(f(a^{-1})\)</span><span class="fv">\(f(a^{-1}) = f(a)^{-1}\) (image de l'inverse = inverse de l'image)</span></div>
+      <div class="fr"><span class="fn">\(\operatorname{Im} f\)</span><span class="fv">Sous-groupe de \(H\)</span></div>
+      <div class="fr"><span class="fn">\(\operatorname{Ker} f\)</span><span class="fv">Sous-groupe de \(G\) ; \(f\) injective \(\iff \operatorname{Ker} f = \{e_G\}\)</span></div>
+      <div class="fr"><span class="fn">Image réciproque</span><span class="fv">Si \(H' \leq H\) alors \(f^{-1}(H') \leq G\)</span></div>
+    </div>
+    <div class="thm thm-m">
+      <div class="thm-title">Isomorphisme</div>
+      <p style="font-size:14px">Un morphisme bijectif est un <strong>isomorphisme</strong>. Si \(f : G \xrightarrow{\sim} H\) est un isomorphisme, alors \(f^{-1}\) est aussi un isomorphisme de \(H\) vers \(G\).</p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Morphismes d'anneaux</div>
+    <div class="thm">
+      <div class="thm-title">Morphisme d'anneaux</div>
+      <p style="font-size:14px">\(f : (A, +, \times) \to (B, +, \times)\) est un morphisme d'anneaux si :</p>
+      <ul style="margin:.5rem 0 0 1.5rem;font-size:13.5px;line-height:2.1">
+        <li>\(f(a + b) = f(a) + f(b)\) pour tous \(a, b\)</li>
+        <li>\(f(a \times b) = f(a) \times f(b)\) pour tous \(a, b\)</li>
+        <li>\(f(1_A) = 1_B\) (préservation du neutre multiplicatif)</li>
+      </ul>
+    </div>
+    <div class="g2">
+      <div class="card cc"><div class="lbl lc">\(\operatorname{Im} f\)</div>
+        <p style="font-size:13px">\(\operatorname{Im} f\) est un sous-anneau de \(B\).</p></div>
+      <div class="card cc"><div class="lbl lc">\(\operatorname{Ker} f\)</div>
+        <p style="font-size:13px">\(\operatorname{Ker} f\) est un idéal de \(A\) (notion hors programme). Mais \(f\) injective \(\iff \operatorname{Ker} f = \{0_A\}\).</p></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — Vérificateur de morphisme</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot7 d1"></div><div class="dot7 d2"></div><div class="dot7 d3"></div>Tester si \(f\) est un morphisme de groupes — exemples classiques</div>
+      <div class="ib">
+        <div class="pr" id="morph-pills">
+          <button class="pp on" onclick="selMorph(this,0)">\(\exp : (\mathbb{R},+) \to (\mathbb{R}_+^*,\times)\)</button>
+          <button class="pp" onclick="selMorph(this,1)">\(\ln : (\mathbb{R}_+^*,\times) \to (\mathbb{R},+)\)</button>
+          <button class="pp" onclick="selMorph(this,2)">\(n \mapsto 2n : (\mathbb{Z},+) \to (\mathbb{Z},+)\)</button>
+          <button class="pp" onclick="selMorph(this,3)">\(z \mapsto |z| : (\mathbb{C}^*,\times) \to (\mathbb{R}_+^*,\times)\)</button>
+          <button class="pp" onclick="selMorph(this,4)">\(\det : (\mathcal{M}_n,\times) \to (\mathbb{R}^*,\times)\)</button>
+        </div>
+        <div class="out" id="morph-out"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ 05 HIÉRARCHIE -->
+<div id="hierarchie" class="sec">
+  <div class="sh"><div class="sn">05</div><div>
+    <h2>Hiérarchie des structures</h2>
+    <p>Diagramme interactif des inclusions. Cliquer sur une structure pour voir ses propriétés.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Diagramme des structures — cliquer pour explorer</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot7 d1"></div><div class="dot7 d2"></div><div class="dot7 d3"></div>Hiérarchie des structures algébriques — cliquer sur un nœud</div>
+      <div class="ib">
+        <div class="hier-wrap">
+          <canvas id="hier-canvas" width="700" height="420" style="width:100%;max-width:700px"></canvas>
+        </div>
+        <div id="hier-info" style="margin-top:1rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Tableau récapitulatif des structures</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-family:var(--fm);font-size:12px">
+        <thead>
+          <tr style="background:var(--bg4)">
+            <th style="padding:.6rem .8rem;text-align:left;color:var(--cyan);border:1px solid var(--bord);font-size:10px;letter-spacing:.12em;text-transform:uppercase">Structure</th>
+            <th style="padding:.6rem .8rem;color:var(--cyan);border:1px solid var(--bord);text-align:center">LCI</th>
+            <th style="padding:.6rem .8rem;color:var(--cyan);border:1px solid var(--bord);text-align:center">Assoc.</th>
+            <th style="padding:.6rem .8rem;color:var(--cyan);border:1px solid var(--bord);text-align:center">Neutre</th>
+            <th style="padding:.6rem .8rem;color:var(--cyan);border:1px solid var(--bord);text-align:center">Inverse</th>
+            <th style="padding:.6rem .8rem;color:var(--cyan);border:1px solid var(--bord);text-align:center">Comm.</th>
+          </tr>
+        </thead>
+        <tbody id="struct-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Exemples canoniques par structure</div>
+    <div class="g2">
+      <div class="card cc"><div class="lbl lc">Groupe non commutatif</div>
+        <p style="font-size:13px">\((S_n, \circ)\) pour \(n \geq 3\) : groupe symétrique des permutations. Non commutatif car la composition de bijections dépend de l'ordre.</p></div>
+      <div class="card cm"><div class="lbl lm">Anneau non intègre</div>
+        <p style="font-size:13px">\((\mathbb{Z}/6\mathbb{Z}, +, \times)\) : \(2 \times 3 = 0\) dans \(\mathbb{Z}/6\mathbb{Z}\). Donc \(2\) et \(3\) sont des diviseurs de zéro.</p></div>
+      <div class="card cg"><div class="lbl lg">Corps fini</div>
+        <p style="font-size:13px">\((\mathbb{Z}/p\mathbb{Z}, +, \times)\) pour \(p\) premier est un corps. Tout élément non nul est inversible.</p></div>
+      <div class="card cl"><div class="lbl ll">Anneau \(\mathcal{M}_n(\mathbb{R})\)</div>
+        <p style="font-size:13px">Les matrices \(n \times n\) forment un anneau non commutatif (pour \(n \geq 2\)) avec diviseurs de zéro. Le groupe des inversibles est \(\text{GL}_n(\mathbb{R})\).</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ 06 QCM -->
+<div id="qcm" class="sec">
+  <div class="sh"><div class="sn">06</div><div>
+    <h2>S'entraîner — QCM</h2>
+    <p>Banque de 28 questions sur les structures algébriques. 9 questions par tirage.</p>
+  </div></div>
+  <div class="qtb">
+    <div style="display:flex;gap:.5rem;flex:1;flex-wrap:wrap">
+      <button class="bt2" onclick="newQ()">↻ Nouveau QCM</button>
+      <button class="bt2" id="ch-btn" onclick="togCh()">⏱ Chrono</button>
+      <button class="bt2" id="ch-pau" onclick="pCh()" style="display:none">⏸ Pause</button>
+    </div>
+    <div class="ch" id="chro">00:00</div>
+  </div>
+  <div id="qcont"></div>
+</div>
+
+<!-- ══════════════════════════════════════ 07 CONTACT -->
+<div id="contact" class="sec">
+  <div class="sh"><div class="sn">07</div><div>
+    <h2>Contact &amp; Rendez-vous</h2>
+    <p>Scanne le QR code pour prendre rendez-vous ou accéder aux ressources complémentaires.</p>
+  </div></div>
+  <div class="ccg">
+    <a class="cc" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">
+      <div style="font-size:1.8rem">👨‍👩‍👧</div>
+      <div class="qrb"><img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=00d4ff&bgcolor=080a0f&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR"></div>
+      <div class="ccl">Parents — 15 min</div>
+      <div class="cct">Présentation</div>
+    </a>
+    <a class="cc" href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank">
+      <div style="font-size:1.8rem">📋</div>
+      <div class="qrb"><img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=00d4ff&bgcolor=080a0f&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR"></div>
+      <div class="ccl">Formulaire</div>
+      <div class="cct">Google Forms</div>
+    </a>
+  </div>
+  <div style="margin-top:2.5rem;padding:1rem 1.2rem;border:1px solid var(--bord);border-radius:var(--r);font-family:var(--fm);font-size:11.5px;color:var(--mut);display:flex;gap:.75rem">
+    <span style="flex-shrink:0">📋</span>
+    <span>Programme officiel CPGE MPSI / MP2I · Ministère de l'Enseignement supérieur · 2021 · Section « Structures algébriques usuelles » page 18.</span>
+  </div>
+</div>
+</main>
+
+<script>
+// ─── TABS ────────────────────────────────────────────
+function go(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');btn.classList.add('on');
+  renderMath();
+  if(id==='hierarchie'){drawHier();}
+}
+
+// ─── MATH ────────────────────────────────────────────
+function renderMath(){
+  renderMathInElement(document.body,{
+    delimiters:[
+      {left:'\\(',right:'\\)',display:false},
+      {left:'\\[',right:'\\]',display:true},
+      {left:'$$',right:'$$',display:true}
+    ],
+    throwOnError:false,trust:true
+  });
+}
+
+// ─── HELPERS ─────────────────────────────────────────
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a;}
+function isPrime(n){if(n<2)return false;if(n<4)return true;if(n%2===0||n%3===0)return false;for(let i=5;i*i<=n;i+=6)if(n%i===0||n%(i+2)===0)return false;return true;}
+function modInv(a,n){let u=1,v=0,r=a,u1=0,v1=1,r1=n;while(r1!==0){const q=Math.floor(r/r1);[u,u1]=[u1,u-q*u1];[v,v1]=[v1,v-q*v1];[r,r1]=[r1,r-q*r1];}return r===1?((u%n)+n)%n:null;}
+
+// ─── 01 LCI TOOL ─────────────────────────────────────
+let lciOp='+';
+function selLCIOp(btn,op){
+  document.querySelectorAll('#lci-op .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');lciOp=op;updLCI();
+}
+function updLCI(){
+  const n=parseInt(document.getElementById('lci-n').value)||6;
+  const els=[...Array(n)].map((_,i)=>i);
+  // build table
+  let html='<thead><tr><th style="background:#080a0f;color:var(--magenta)">★</th>';
+  els.forEach(e=>html+=`<th>${e}</th>`);
+  html+='</tr></thead><tbody>';
+  els.forEach(a=>{
+    html+=`<tr><td style="color:var(--cyan);background:var(--bg4)">${a}</td>`;
+    els.forEach(b=>{
+      const r=lciOp==='+'?(a+b)%n:(a*b)%n;
+      const cls=a===b?'diag':r===0?'eye':'';
+      html+=`<td class="${cls}">${r}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  document.getElementById('lci-table').innerHTML=html;
+  // properties
+  const isAssoc=true; // modular always
+  const neutral=lciOp==='+'?0:1;
+  const neutralIn=els.includes(neutral)&&els.every(a=>(lciOp==='+'?(a+neutral)%n:a*neutral%n)===a);
+  const invertible=els.filter(a=>{if(lciOp==='+')return true;return gcd(a,n)===1&&a!==0;});
+  const isComm=true;
+  document.getElementById('lci-out').innerHTML=
+    `<span class="hi-c">Loi</span> : ${lciOp==='+'?'addition':'multiplication'} dans \\(\\mathbb{Z}/${n}\\mathbb{Z}\\)<br>`+
+    `Associative : <span class="ok">✓ oui</span><br>`+
+    `Commutative : <span class="ok">✓ oui</span><br>`+
+    (neutralIn?`Élément neutre : <span class="ok">✓ ${neutral}</span>`:
+    `Élément neutre : <span class="no">✗ pas dans l'ensemble</span>`)+`<br>`+
+    (lciOp==='+'?`Tout élément est inversible : <span class="ok">✓</span>`:
+    `Inversibles : <span class="hi-c">{${invertible.join(', ')}}</span> (pgcd = 1 avec ${n})`);
+  renderMath();
+}
+
+// ─── 02 GROUP EXPLORER ───────────────────────────────
+let gMode='Zadd',gN=6;
+const S3=[
+  {el:'e',inv:'e'},
+  {el:'(12)',inv:'(12)'},
+  {el:'(13)',inv:'(13)'},
+  {el:'(23)',inv:'(23)'},
+  {el:'(123)',inv:'(132)'},
+  {el:'(132)',inv:'(123)'},
+];
+// S3 multiplication table (as indices)
+const S3mul=[[0,1,2,3,4,5],[1,0,4,5,2,3],[2,5,0,4,3,1],[3,4,5,0,1,2],[4,3,1,2,5,0],[5,2,3,1,0,4]];
+
+function selGroup(btn,mode,n){
+  document.querySelectorAll('#gp-pills .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');gMode=mode;gN=n;drawGroup();
+}
+function drawGroup(){
+  let els,op,opName;
+  if(gMode==='Zadd'){
+    els=[...Array(gN)].map((_,i)=>i);
+    op=(a,b)=>(a+b)%gN;opName='+';
+  }else if(gMode==='Zmul'){
+    els=[...Array(gN)].filter((_,i)=>i>0&&gcd(i,gN)===1);
+    op=(a,b)=>(a*b)%gN;opName='×';
+  }else{
+    els=S3.map(s=>s.el);
+    op=(a,b)=>S3[S3mul[S3.findIndex(s=>s.el===a)][S3.findIndex(s=>s.el===b)]].el;
+    opName='∘';
+  }
+  // table
+  let html=`<thead><tr><th style="background:#080a0f;color:var(--magenta)">${opName}</th>`;
+  els.forEach(e=>html+=`<th>${e}</th>`);html+='</tr></thead><tbody>';
+  const neutral=gMode==='Zadd'?0:gMode==='Zmul'?1:'e';
+  els.forEach(a=>{
+    html+=`<tr><td style="color:var(--cyan);background:var(--bg4)">${a}</td>`;
+    els.forEach(b=>{
+      const r=op(a,b);
+      let cls='';
+      if(r===neutral)cls='eye';
+      else if(a===b)cls='diag';
+      html+=`<td class="${cls}">${r}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  document.getElementById('gp-table').innerHTML=html;
+  // properties
+  const n=els.length;
+  const isComm=els.every(a=>els.every(b=>op(a,b)===op(b,a)));
+  const neutr=els.find(e=>els.every(a=>op(e,a)===a&&op(a,e)===a));
+  const allInv=els.every(a=>els.some(b=>op(a,b)===neutr&&op(b,a)===neutr));
+  // subgroups (brute force for small groups)
+  const subs=[];
+  const subsets=[];
+  for(let mask=1;mask<(1<<n);mask++){
+    const sub=els.filter((_,i)=>mask>>i&1);
+    if(!sub.includes(neutr))continue;
+    const closed=sub.every(a=>sub.every(b=>sub.includes(op(a,b))));
+    const hasInv=sub.every(a=>sub.some(b=>op(a,b)===neutr));
+    if(closed&&hasInv)subs.push(sub);
+  }
+  document.getElementById('gp-out').innerHTML=
+    `<span class="hi-c">Groupe</span> d'ordre \\(${n}\\)<br>`+
+    `Commutatif (abélien) : <span class="${isComm?'ok':'no'}">${isComm?'✓ oui':'✗ non'}</span><br>`+
+    `Neutre : <span class="hi-c">${neutr !== undefined ? neutr : '?'}</span><br>`+
+    `Tous inversibles : <span class="${allInv?'ok':'no'}">${allInv?'✓ oui':'✗ non'}</span><br>`+
+    `Ordre : \\(|G| = ${n}\\)`;
+  document.getElementById('gp-sg').innerHTML=
+    `<div style="font-family:var(--fm);font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--mut);margin-bottom:.4rem">Sous-groupes (${subs.length})</div>`+
+    subs.map(s=>`<div style="font-family:var(--fm);font-size:11px;color:var(--c2);margin-bottom:2px">{${s.join(', ')}} — ordre ${s.length}</div>`).join('');
+  renderMath();
+}
+
+// ─── 03 Zn STRUCTURE ─────────────────────────────────
+function updZn(){
+  const n=parseInt(document.getElementById('zn-n').value)||12;
+  document.getElementById('zn-nv').textContent=n;
+  const units=[],zeros=[],other=[];
+  for(let a=0;a<n;a++){
+    const g=gcd(a,n);
+    if(a===0)continue;
+    if(a===1){}
+    else if(g===1)units.push(a);
+    else if(n%a===0||a%(n/g)===0){}// might be div of zero
+    // find zero divisors: b≠0 st a*b≡0 [n]
+  }
+  const isDiv=a=>{if(a===0)return false;for(let b=1;b<n;b++)if((a*b)%n===0)return true;return false;};
+  const isUnit=a=>a!==0&&gcd(a,n)===1;
+  const grid=document.getElementById('zn-grid');
+  grid.innerHTML='';
+  let unitsArr=[],zerosArr=[];
+  for(let a=0;a<n;a++){
+    const el=document.createElement('div');
+    el.className='zmod-el';
+    el.textContent=a;
+    if(a===0)el.classList.add('is-zero');
+    else if(a===1)el.classList.add('is-one');
+    else if(isUnit(a))el.classList.add('is-unit');
+    else if(isDiv(a))el.classList.add('is-div'); // might style differently
+    el.title=a===0?'Zéro':a===1?'Unité (1)':isUnit(a)?`Inversible : ${a}×${modInv(a,n)}≡1 [${n}]`:`Diviseur de zéro`;
+    grid.appendChild(el);
+    if(isUnit(a))unitsArr.push(a);
+    if(isDiv(a)&&a!==0)zerosArr.push(a);
+  }
+  const phi=unitsArr.length+1; // include 1
+  document.getElementById('zn-out').innerHTML=
+    `\\(\\mathbb{Z}/${n}\\mathbb{Z}\\) : anneau ${isPrime(n)?'<span class="hi-c">intègre (n premier) → corps ✓</span>':'non intègre (n non premier)'}<br>`+
+    `Inversibles \\((\\mathbb{Z}/${n}\\mathbb{Z})^\\times\\) = \\(\\{a : \\gcd(a,${n})=1\\}\\) — \\(\\varphi(${n}) = ${unitsArr.length+1}\\) éléments<br>`+
+    `${zerosArr.length?`Diviseurs de zéro : \\(\\{${zerosArr.join(', ')}\\}\\)`:'Pas de diviseurs de zéro ✓'}`;
+  renderMath();
+}
+
+// ─── 04 MORPHISM EXAMPLES ────────────────────────────
+const morphExamples=[
+  {name:'\\(\\exp : (\\mathbb{R},+) \\to (\\mathbb{R}_+^*,\\times)\\)',
+   check:`Morphisme : \\(\\exp(a+b) = \\exp(a)\\cdot\\exp(b)\\) ✓<br>Neutre : \\(\\exp(0) = 1\\) ✓<br>Inverse : \\(\\exp(-a) = 1/\\exp(a)\\) ✓<br>Bijectif (\\(\\ln\\) est la réciproque) → <span class="hi-c">isomorphisme</span><br>Noyau : \\(\\{0\\}\\) → injectif ✓`,type:'iso'},
+  {name:'\\(\\ln : (\\mathbb{R}_+^*,\\times) \\to (\\mathbb{R},+)\\)',
+   check:`Morphisme : \\(\\ln(ab) = \\ln(a)+\\ln(b)\\) ✓<br>Neutre : \\(\\ln(1) = 0\\) ✓<br>Inverse : \\(\\ln(1/a) = -\\ln(a)\\) ✓<br>Bijectif → <span class="hi-c">isomorphisme</span> (réciproque de \\(\\exp\\))`,type:'iso'},
+  {name:'\\(n \\mapsto 2n : (\\mathbb{Z},+) \\to (\\mathbb{Z},+)\\)',
+   check:`Morphisme : \\(2(a+b) = 2a+2b\\) ✓<br>Neutre : \\(2\\times 0 = 0\\) ✓<br>Noyau : \\(\\{0\\}\\) → injectif ✓<br>Image : \\(2\\mathbb{Z}\\) (entiers pairs) → <span class="hi-g">non surjectif</span><br>→ <span class="hi-c">morphisme injectif</span>, mais pas isomorphisme`,type:'mono'},
+  {name:'\\(z \\mapsto |z| : (\\mathbb{C}^*,\\times) \\to (\\mathbb{R}_+^*,\\times)\\)',
+   check:`Morphisme : \\(|zw| = |z||w|\\) ✓<br>Neutre : \\(|1| = 1\\) ✓<br>Image : \\(\\mathbb{R}_+^*\\) → surjectif ✓<br>Noyau : \\(\\mathbb{U} = \\{z : |z|=1\\} \\neq \\{1\\}\\) → <span class="hi-g">non injectif</span><br>→ <span class="hi-c">morphisme surjectif</span>`,type:'epi'},
+  {name:'\\(\\det : (\\mathcal{M}_n(\\mathbb{R}),\\times) \\to (\\mathbb{R}^*,\\times)\\)',
+   check:`Morphisme : \\(\\det(AB) = \\det(A)\\det(B)\\) ✓<br>Neutre : \\(\\det(I_n) = 1\\) ✓<br>Noyau : matrices de déterminant 1 → \\(\\text{SL}_n(\\mathbb{R})\\) (groupe spécial linéaire)<br>→ <span class="hi-c">morphisme surjectif</span>`,type:'epi'},
+];
+function selMorph(btn,i){
+  document.querySelectorAll('#morph-pills .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const m=morphExamples[i];
+  document.getElementById('morph-out').innerHTML=
+    `<span class="hi-c">${m.name}</span><br><br>${m.check}`;
+  renderMath();
+}
+
+// ─── 05 HIERARCHY DIAGRAM ────────────────────────────
+const hierNodes=[
+  {id:0,label:'Magma',x:350,y:370,col:'rgba(74,96,112,0.8)',def:'Ensemble \\(E\\) muni d\'une LCI \\(\\star\\). Aucune propriété requise.'},
+  {id:1,label:'Semigroupe',x:350,y:300,col:'rgba(0,100,130,0.85)',def:'Magma associatif : \\((a\\star b)\\star c = a\\star(b\\star c)\\).'},
+  {id:2,label:'Monoïde',x:350,y:230,col:'rgba(0,140,170,0.9)',def:'Semigroupe avec élément neutre \\(e\\) : \\(e\\star a = a\\star e = a\\).'},
+  {id:3,label:'Groupe',x:200,y:160,col:'rgba(0,180,220,0.95)',def:'Monoïde où tout élément est inversible. <strong>Structure centrale.</strong>'},
+  {id:4,label:'Groupe abélien',x:200,y:90,col:'rgba(0,212,255,1)',def:'Groupe commutatif : \\(a\\star b = b\\star a\\). Notation additive usuelle.'},
+  {id:5,label:'Anneau',x:500,y:160,col:'rgba(180,60,220,0.9)',def:'Groupe abélien \\((A,+)\\) + LCI \\(\\times\\) associative, distributive.'},
+  {id:6,label:'Anneau intègre',x:500,y:90,col:'rgba(200,80,240,0.95)',def:'Anneau commutatif sans diviseurs de zéro. Injection dans un corps.'},
+  {id:7,label:'Corps',x:350,y:30,col:'rgba(255,215,0,0.95)',def:'Anneau commutatif où \\(K^* = K\\setminus\\{0\\}\\) est un groupe. Exemples : \\(\\mathbb{Q},\\mathbb{R},\\mathbb{C},\\mathbb{Z}/p\\mathbb{Z}\\).'},
+];
+const hierEdges=[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[4,7],[6,7]];
+let hierSel=-1;
+function drawHier(){
+  const cvs=document.getElementById('hier-canvas');
+  if(!cvs)return;
+  cvs.width=Math.min(700,cvs.offsetWidth);
+  const ctx=cvs.getContext('2d'),W=cvs.width,H=420,sx=W/700,sy=1;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#131720';ctx.fillRect(0,0,W,H);
+  // edges
+  hierEdges.forEach(([a,b])=>{
+    const na=hierNodes[a],nb=hierNodes[b];
+    const x1=na.x*sx,y1=na.y,x2=nb.x*sx,y2=nb.y;
+    const grad=ctx.createLinearGradient(x1,y1,x2,y2);
+    grad.addColorStop(0,na.col.replace('0.','0.3'));
+    grad.addColorStop(1,nb.col.replace('0.','0.5'));
+    ctx.strokeStyle=grad;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  });
+  // nodes
+  hierNodes.forEach((n,i)=>{
+    const x=n.x*sx,y=n.y,r=i===hierSel?28:22;
+    // glow
+    if(i===hierSel){
+      ctx.shadowBlur=20;ctx.shadowColor=n.col;
+    }
+    ctx.fillStyle=n.col;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
+    ctx.shadowBlur=0;
+    // label
+    ctx.fillStyle='#080a0f';ctx.font=`bold ${i===hierSel?11:9}px Rajdhani,sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    const words=n.label.split(' ');
+    if(words.length===1){ctx.fillText(n.label,x,y);}
+    else{ctx.fillText(words[0],x,y-6);ctx.fillText(words.slice(1).join(' '),x,y+7);}
+  });
+}
+document.addEventListener('click',e=>{
+  const cvs=document.getElementById('hier-canvas');
+  if(!cvs||e.target!==cvs)return;
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(cvs.width/rect.width);
+  const my=(e.clientY-rect.top)*(cvs.height/rect.height);
+  const sx=cvs.width/700;
+  hierSel=-1;
+  hierNodes.forEach((n,i)=>{const dx=n.x*sx-mx,dy=n.y-my;if(Math.sqrt(dx*dx+dy*dy)<28){hierSel=i;}});
+  drawHier();
+  const info=document.getElementById('hier-info');
+  if(hierSel>=0){
+    const n=hierNodes[hierSel];
+    info.innerHTML=`<div class="out"><span style="color:${n.col};font-weight:700;font-family:var(--fd);font-size:1rem;letter-spacing:.05em;text-transform:uppercase">${n.label}</span><br><br>${n.def}</div>`;
+    renderMath();
+  }else info.innerHTML='';
+});
+
+// Structure table
+const structData=[
+  ['Magma','●','','','',''],
+  ['Semigroupe','●','●','','',''],
+  ['Monoïde','●','●','●','',''],
+  ['Groupe','●','●','●','●',''],
+  ['Groupe abélien','●','●','●','●','●'],
+  ['Anneau','●/●','●/●','●/●','+ seul','●'],
+  ['Corps','●/●','●/●','●/●','les deux','●'],
+];
+document.getElementById('struct-table').innerHTML=structData.map(([n,...props])=>
+  `<tr><td style="padding:.5rem .8rem;border:1px solid var(--bord);color:var(--cyan);font-weight:700;text-align:left">${n}</td>`+
+  props.map(p=>`<td style="padding:.5rem .8rem;border:1px solid var(--bord);text-align:center;color:${p==='●'?'var(--lime)':p===''?'var(--mut)':'var(--gold)'}">${p==='●'?'✓':p===''?'—':p}</td>`).join('')+
+  '</tr>'
+).join('');
+
+// ─── QCM ─────────────────────────────────────────────
+const bank=[
+  {q:'Un groupe \\((G,\\star)\\) est dit abélien si :',opts:['Tout élément est son propre inverse','\\(a\\star b = b\\star a\\) pour tous \\(a,b\\)','\\(G\\) est fini','Il admet un sous-groupe trivial'],ans:1,fb:'Un groupe abélien (ou commutatif) vérifie \\(a\\star b = b\\star a\\) pour tous \\(a,b \\in G\\).'},
+  {q:'L\'élément neutre d\'un groupe est :',opts:['Toujours 0','Toujours 1','Unique','Non inversible'],ans:2,fb:'L\'élément neutre est unique. Preuve : si \\(e\\) et \\(e\'\\) sont neutres, \\(e = e\\star e\' = e\'\\).'},
+  {q:'\\((\\mathbb{Z}/n\\mathbb{Z}, +, \\times)\\) est un corps si et seulement si :',opts:['\\(n\\) est pair','\\(n\\) est premier','\\(n\\) est un carré parfait','\\(n \\geq 2\\)'],ans:1,fb:'\\(\\mathbb{Z}/n\\mathbb{Z}\\) est un corps si et seulement si \\(n\\) est premier (tout élément non nul est alors inversible).'},
+  {q:'Un anneau intègre est un anneau :',opts:['Avec un seul élément','Commutatif sans diviseurs de zéro','Non commutatif','Où tout élément est inversible'],ans:1,fb:'Un anneau intègre est commutatif, avec \\(1\\neq 0\\) et sans diviseurs de zéro : \\(ab=0 \\implies a=0\\) ou \\(b=0\\).'},
+  {q:'L\'inverse de \\(a\\star b\\) dans un groupe est :',opts:['\\(a^{-1}\\star b^{-1}\\)','\\(b^{-1}\\star a^{-1}\\)','\\(a\\star b\\)','\\((a^{-1})\\star(b^{-1})^{-1}\\)'],ans:1,fb:'\\((a\\star b)^{-1} = b^{-1}\\star a^{-1}\\). L\'inversion renverse l\'ordre du produit.'},
+  {q:'Un morphisme de groupes \\(f : G \\to H\\) vérifie nécessairement :',opts:['\\(f(e_G) = 0_H\\)','\\(f(e_G) = e_H\\)','\\(f\\) est bijectif','\\(f(a) = a\\)'],ans:1,fb:'Tout morphisme de groupes envoie le neutre sur le neutre : \\(f(e_G) = e_H\\).'},
+  {q:'\\(f\\) est injectif \\(\\iff\\) :',opts:['\\(\\operatorname{Im} f = H\\)','\\(\\operatorname{Ker} f = G\\)','\\(\\operatorname{Ker} f = \\{e_G\\}\\)','\\(f\\) est bijectif'],ans:2,fb:'Critère d\'injectivité : un morphisme de groupes \\(f\\) est injectif si et seulement si \\(\\operatorname{Ker} f = \\{e_G\\}\\).'},
+  {q:'\\((\\mathbb{R}^*,\\times)\\) est un groupe :',opts:['Non, car \\(0\\) n\'est pas inversible','Oui, abélien','Oui, non commutatif','Non, car l\'associativité échoue'],ans:1,fb:'\\((\\mathbb{R}^*,\\times)\\) est un groupe abélien : associativité, neutre \\(1\\), tout \\(x\\neq 0\\) a un inverse \\(1/x\\), et la multiplication est commutative.'},
+  {q:'Dans un anneau, \\(0_A \\cdot a\\) vaut :',opts:['\\(a\\)','\\(1_A\\)','\\(0_A\\)','\\(a^{-1}\\)'],ans:2,fb:'Dans tout anneau, \\(0_A \\cdot a = 0_A\\). Preuve : \\(0\\cdot a = (0+0)\\cdot a = 0\\cdot a + 0\\cdot a\\), donc \\(0\\cdot a = 0\\).'},
+  {q:'\\((S_3, \\circ)\\) est un groupe de cardinal :',opts:['\\(3\\)','\\(6\\)','\\(9\\)','\\(3!\\cdot 2\\)'],ans:1,fb:'\\(S_3\\) est le groupe des permutations de \\(\\{1,2,3\\}\\), de cardinal \\(3! = 6\\). C\'est le plus petit groupe non abélien.'},
+  {q:'Un corps est toujours :',opts:['Un anneau non commutatif','Un anneau intègre','Un groupe mais pas un anneau','Non commutatif'],ans:1,fb:'Tout corps est un anneau intègre. Dans un corps, \\(ab=0 \\implies a=0\\) ou \\(b=0\\) car tout non nul est inversible.'},
+  {q:'Le groupe \\((\\mathbb{Z}/n\\mathbb{Z})^\\times\\) est formé des éléments \\(a\\) tels que :',opts:['\\(a^2 \\equiv 1\\ [n]\\)','\\(\\gcd(a,n) = 1\\)','\\(a\\) est premier','\\(a < n/2\\)'],ans:1,fb:'Les éléments inversibles de \\(\\mathbb{Z}/n\\mathbb{Z}\\) sont exactement ceux premiers avec \\(n\\) : \\(\\gcd(a,n)=1\\).'},
+  {q:'Un sous-groupe \\(H\\) de \\((G,\\star)\\) vérifie :',opts:['\\(H = G\\)','\\(H \\neq \\emptyset\\), stable par \\(\\star\\) et par inverse','\\(|H| = |G|\\)','\\(H\\) contient tous les éléments d\'ordre 2'],ans:1,fb:'Critère : \\(H\\) est un sous-groupe \\(\\iff H \\neq \\emptyset\\), \\(\\forall a,b\\in H, a\\star b\\in H\\) et \\(\\forall a\\in H, a^{-1}\\in H\\).'},
+  {q:'La formule du binôme \\((a+b)^n = \\sum \\binom{n}{k} a^k b^{n-k}\\) est valide dans un anneau si :',opts:['L\'anneau est commutatif (\\(ab=ba\\))','L\'anneau est un corps','L\'anneau est intègre','Toujours'],ans:0,fb:'La formule du binôme nécessite \\(ab=ba\\). Elle est valide dans tout anneau commutatif.'},
+  {q:'\\(\\operatorname{Im} f\\) d\'un morphisme de groupes \\(f : G \\to H\\) est :',opts:['Un sous-groupe de \\(G\\)','Un sous-groupe de \\(H\\)','Toujours égal à \\(H\\)','Toujours trivial'],ans:1,fb:'\\(\\operatorname{Im} f = \\{f(g) \\mid g\\in G\\}\\) est un sous-groupe de \\(H\\) (stable, neutre, inverse).'},
+  {q:'Dans \\(\\mathcal{M}_2(\\mathbb{R})\\), la multiplication matricielle est :',opts:['Commutative','Non commutative','Un groupe','Un corps'],ans:1,fb:'La multiplication matricielle est non commutative : \\(AB \\neq BA\\) en général. \\(\\mathcal{M}_n(\\mathbb{R})\\) est un anneau non commutatif pour \\(n\\geq 2\\).'},
+  {q:'Un isomorphisme de groupes est un morphisme :',opts:['Injectif seulement','Surjectif seulement','Bijectif','De noyau quelconque'],ans:2,fb:'Un isomorphisme est un morphisme bijectif. Si \\(f : G \\xrightarrow{\\sim} H\\), alors \\(f^{-1}\\) est aussi un isomorphisme.'},
+  {q:'\\((\\mathbb{U}_n, \\times)\\) où \\(\\mathbb{U}_n\\) est l\'ensemble des racines \\(n\\)-ièmes de l\'unité est :',opts:['Un anneau','Un corps','Un groupe abélien d\'ordre \\(n\\)','Non commutatif'],ans:2,fb:'\\(\\mathbb{U}_n = \\{e^{2ik\\pi/n} \\mid k=0,\\ldots,n-1\\}\\) est un groupe abélien d\'ordre \\(n\\) pour la multiplication.'},
+  {q:'Un anneau avec \\(1_A = 0_A\\) :',opts:['Est un corps','Est \\(\\{0\\}\\) (l\'anneau trivial)','Est non commutatif','Est intègre'],ans:1,fb:'Si \\(1_A = 0_A\\), alors pour tout \\(a\\) : \\(a = 1\\cdot a = 0\\cdot a = 0\\). Donc l\'anneau est réduit à \\(\\{0\\}\\).'},
+  {q:'Dans un groupe, \\((a^{-1})^{-1}\\) est égal à :',opts:['\\(a^2\\)','\\(-a\\)','\\(a\\)','\\(e\\)'],ans:2,fb:'L\'inverse de l\'inverse est l\'élément lui-même : \\((a^{-1})^{-1} = a\\), car \\(a^{-1}\\star a = e\\).'},
+  {q:'\\(\\mathbb{Z}\\) est un anneau mais pas un corps car :',opts:['\\(\\mathbb{Z}\\) n\'est pas commutatif','Les éléments \\(\\neq \\pm 1\\) ne sont pas inversibles dans \\(\\mathbb{Z}\\)','\\(\\mathbb{Z}\\) a des diviseurs de zéro','\\(0\\) n\'admet pas d\'inverse'],ans:1,fb:'Dans \\(\\mathbb{Z}\\), seuls \\(1\\) et \\(-1\\) sont inversibles. Par exemple, \\(2\\) n\'a pas d\'inverse entier. Donc \\(\\mathbb{Z}\\) n\'est pas un corps.'},
+  {q:'Le groupe des permutations \\(S_X\\) est non commutatif pour :',opts:['\\(|X| = 1\\)','\\(|X| = 2\\)','\\(|X| \\geq 3\\)','Tout \\(X\\)'],ans:2,fb:'\\(S_n\\) est non commutatif dès \\(n \\geq 3\\). Pour \\(n=1,2\\), les permutations commutent.'},
+  {q:'Si \\(A\\) et \\(B\\) sont des anneaux, \\(A \\times B\\) muni des opérations composante par composante est :',opts:['Un corps','Un anneau','Un groupe seulement','Non défini'],ans:1,fb:'Le produit \\(A \\times B\\) avec \\((a_1,b_1)+(a_2,b_2)=(a_1+a_2,b_1+b_2)\\) et produit similaire est un anneau.'},
+  {q:'L\'application \\(\\exp : (\\mathbb{R},+) \\to (\\mathbb{R}_+^*,\\times)\\) est :',opts:['Un morphisme non injectif','Un morphisme injectif non surjectif','Un isomorphisme de groupes','Pas un morphisme'],ans:2,fb:'\\(\\exp(a+b)=\\exp(a)\\cdot\\exp(b)\\) ✓, bijectif (inverse = \\(\\ln\\)). C\'est un isomorphisme de groupes.'},
+  {q:'Dans un corps \\(K\\), tout élément \\(a \\neq 0\\) vérifie :',opts:['\\(a^2 = 1\\)','\\(a + a^{-1} = 0\\)','\\(\\exists a^{-1} \\in K,\\ aa^{-1} = 1\\)','\\(a = a^{-1}\\)'],ans:2,fb:'Par définition d\'un corps : tout \\(a \\neq 0_K\\) est inversible, i.e. \\(\\exists a^{-1} \\in K,\\ a\\cdot a^{-1} = 1_K\\).'},
+  {q:'Le noyau d\'un morphisme de groupes \\(f : G \\to H\\) est :',opts:['\\(\\{g \\in G \\mid f(g) = g\\}\\)','\\(\\{g \\in G \\mid f(g) = e_H\\}\\)','\\(\\{h \\in H \\mid h = e_H\\}\\)','\\(f(G)\\)'],ans:1,fb:'\\(\\operatorname{Ker} f = \\{g \\in G \\mid f(g) = e_H\\}\\). C\'est un sous-groupe de \\(G\\).'},
+  {q:'Un semigroupe est une structure avec :',opts:['Une LCI associative et un neutre','Une LCI associative seulement','Une LCI commutative','Tous les éléments inversibles'],ans:1,fb:'Un semigroupe = magma avec associativité. S\'il a aussi un neutre, c\'est un monoïde. S\'il a aussi les inverses, c\'est un groupe.'},
+  {q:'La formule \\(a^n - b^n = (a-b)(a^{n-1}+\\cdots+b^{n-1})\\) est valide :',opts:['Dans tout anneau','Si \\(a\\) et \\(b\\) commutent dans un anneau','Dans un corps seulement','Si \\(n\\) est premier'],ans:1,fb:'La factorisation \\(a^n-b^n\\) nécessite que \\(a\\) et \\(b\\) commutent (\\(ab=ba\\)), ce qui est toujours vrai dans un anneau commutatif.'},
+  {q:'Dans \\(\\mathbb{Z}/6\\mathbb{Z}\\), l\'élément \\(2\\) est :',opts:['Inversible','Un diviseur de zéro','Le neutre multiplicatif','Un élément d\'ordre 2 pour la multiplication'],ans:1,fb:'\\(2 \\times 3 = 6 \\equiv 0\\ [6]\\) et \\(3 \\neq 0\\), donc \\(2\\) est un diviseur de zéro dans \\(\\mathbb{Z}/6\\mathbb{Z}\\).'},
+];
+
+let cQs=[],qI=0,sco=0,qA=[];
+let chV=false,chR=false,chS=0,chT=null;
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function newQ(){cQs=shuf(bank).slice(0,9);qI=0;sco=0;qA=new Array(9).fill(null);
+  clearInterval(chT);chR=false;chS=0;updCh();if(chV)startCh();rQ();}
+function rQ(){
+  const q=cQs[qI],d=qA[qI],p=Math.round(qI/cQs.length*100);
+  document.getElementById('qcont').innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-family:var(--fm);font-size:10px;color:var(--mut);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.1em">
+      <span>Question ${qI+1} / ${cQs.length}</span><span>Score : <span class="sc">${sco}</span></span></div>
+    <div class="qpb"><div class="qpf" style="width:${p}%"></div></div>
+    <div class="qq">${q.q}</div>
+    <div class="qopts">${q.opts.map((o,i)=>`<button class="qo${d!==null?(i===q.ans?' ok':(i===d?' ko':'')):''}
+      " onclick="aQ(${i})" ${d!==null?'disabled':''}><span class="ol">${String.fromCharCode(65+i)}</span>${o}</button>`).join('')}</div>
+    <div class="qfb ${d!==null?'show':''}${d===null?'':d===q.ans?' ok':' ko'}">${d!==null?(d===q.ans?'✓ Correct ! ':'✗ Incorrect — ')+q.fb:''}</div>
+    <div class="qnav">
+      ${qI>0?'<button class="bs" onclick="nQ(-1)">← Préc.</button>':''}
+      ${qI<cQs.length-1?`<button class="bp" onclick="nQ(1)">Suivant →</button>`:`<button class="bp" onclick="showR()">Résultats</button>`}
+    </div>`;
+  renderMath();
+}
+function aQ(i){if(qA[qI]!==null)return;qA[qI]=i;if(i===cQs[qI].ans)sco++;rQ();}
+function nQ(d){qI=Math.max(0,Math.min(cQs.length-1,qI+d));rQ();}
+function showR(){
+  clearInterval(chT);chR=false;
+  const p=Math.round(sco/cQs.length*100);
+  const m=p>=80?'Excellent !':p>=60?'Bon résultat !':'Révisez et réessayez.';
+  const t=chV?`<div style="font-family:var(--fm);font-size:11px;color:var(--mut);margin-top:.4rem">Temps : ${fmtT(chS)}</div>`:'';
+  document.getElementById('qcont').innerHTML=`<div class="qfin">
+    <div style="font-family:var(--fm);font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin-bottom:1rem">Résultat</div>
+    <div class="big">${sco} / ${cQs.length}</div>
+    <div style="font-size:1rem;color:var(--mut);margin-top:.4rem;font-family:var(--fm)">${p}%</div>
+    ${t}<p style="color:var(--mut);font-size:13px;margin-top:.5rem;font-family:var(--fm)">${m}</p>
+    <div style="display:flex;gap:.6rem;justify-content:center;margin-top:2rem;flex-wrap:wrap">
+      <button class="bs" onclick="newQ()">↻ Nouveau QCM</button>
+      <button class="bp" onclick="go('lci',document.querySelector('nav button'))">Revoir le cours</button>
+    </div></div>`;
+  renderMath();
+}
+function togCh(){
+  chV=!chV;const d=document.getElementById('chro'),b=document.getElementById('ch-btn'),p=document.getElementById('ch-pau');
+  if(chV){d.classList.add('show');b.classList.add('on');p.style.display='inline-block';clearInterval(chT);chS=0;updCh();startCh();}
+  else{d.classList.remove('show');b.classList.remove('on');p.style.display='none';clearInterval(chT);chR=false;}
+}
+function pCh(){const p=document.getElementById('ch-pau');if(chR){clearInterval(chT);chR=false;p.textContent='▶ Reprendre';}else{startCh();p.textContent='⏸ Pause';}}
+function startCh(){chR=true;chT=setInterval(()=>{chS++;updCh();},1000);}
+function fmtT(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function updCh(){const d=document.getElementById('chro');if(!d)return;d.textContent=fmtT(chS);d.classList.toggle('ww',chS>=180);}
+
+// ─── INIT ─────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  renderMath();
+  updLCI();
+  selGroup(document.querySelector('#gp-pills .pp'),'Zadd',6);
+  updZn();
+  selMorph(document.querySelector('#morph-pills .pp'),0);
+  drawHier();
+  newQ();
+});
+window.addEventListener('resize',()=>{drawHier();});
+</script>
+</body>
+</html>
